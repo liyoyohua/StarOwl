@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星愿小岛 (StarOwl) · 浏览器试用版</title>
+  <style>
+    :root {
+      --cream-bg: #FFFDF7;
+      --card-white: #FFFFFF;
+      --soft-border: #F0E8D8;
+      --star-gold: #FFB800;
+      --star-gold-dark: #D99200;
+      --star-gold-soft: #FFF4D6;
+      --mint-green: #4CAF50;
+      --mint-green-soft: #E8F7E9;
+      --coral-soft: #FF7A59;
+      --coral-bg: #FFEFEA;
+      --text-primary: #2D2A26;
+      --text-secondary: #7A7267;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #FFF7E0 0%, #EAF7FF 100%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 412px;
+      height: 820px;
+      max-height: calc(100vh - 32px);
+      background: var(--cream-bg);
+      border-radius: 36px;
+      box-shadow: 0 24px 60px rgba(45, 42, 38, 0.16), 0 0 0 8px #2D2A26;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .status-bar {
+      height: 28px;
+      background: var(--cream-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 24px;
+      scroll-behavior: smooth;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #E5DCC8; border-radius: 4px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      height: 68px;
+      background: var(--card-white);
+      border-top: 1px solid var(--soft-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      border: none;
+      background: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-btn .nav-icon { font-size: 21px; line-height: 1; }
+    .nav-btn.active { color: var(--star-gold-dark); }
+    .nav-btn.active .nav-pill {
+      background: var(--star-gold-soft);
+      padding: 4px 14px;
+      border-radius: 14px;
+    }
+    .nav-pill { padding: 4px 14px; border-radius: 14px; transition: background 0.15s; }
+
+    /* Child Switcher */
+    .child-switcher {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 4px;
+    }
+    .child-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card-white);
+      border: 1.5px solid var(--soft-border);
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .child-chip.active {
+      background: var(--star-gold-soft);
+      border-color: var(--star-gold);
+    }
+
+    /* Cards */
+    .hero-card {
+      background: var(--star-gold-soft);
+      border: 1.5px solid #FFE082;
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-profile { display: flex; align-items: center; gap: 12px; }
+    .avatar-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--card-white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .hero-title { font-size: 17px; font-weight: 800; }
+    .hero-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .star-pill {
+      background: var(--card-white);
+      border: 1.5px solid var(--star-gold);
+      border-radius: 16px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--star-gold-dark);
+    }
+    .encouragement { font-size: 13px; font-weight: 600; margin: 12px 0 8px; }
+    .progress-track {
+      height: 10px;
+      background: var(--card-white);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--mint-green);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .hero-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--star-gold); color: #FFF; }
+    .btn-mint { background: var(--mint-green); color: #FFF; }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--star-gold-dark);
+      color: var(--star-gold-dark);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+    }
+    .btn-ghost { background: #F5EFE4; color: var(--text-secondary); }
+    .btn-danger { background: var(--coral-bg); color: var(--coral-soft); }
+    .btn-full { width: 100%; }
+
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin: 14px 0 8px 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .goal-card {
+      background: var(--card-white);
+      border: 1.5px solid var(--soft-border);
+      border-radius: 20px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .goal-card.done {
+      background: var(--mint-green-soft);
+      border-color: var(--mint-green);
+    }
+    .goal-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--star-gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .goal-card.done .goal-icon-box { background: var(--card-white); }
+    .goal-info { flex: 1; min-width: 0; }
+    .goal-title { font-size: 15px; font-weight: 700; }
+    .goal-card.done .goal-title { text-decoration: line-through; color: var(--text-secondary); }
+    .goal-meta { font-size: 12px; color: var(--star-gold-dark); font-weight: 700; margin-top: 3px; }
+    .check-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid #D1C7B7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #FFF;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    .goal-card.done .check-circle {
+      background: var(--mint-green);
+      border-color: var(--mint-green);
+    }
+
+    /* Shop */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .page-title { font-size: 20px; font-weight: 800; }
+    .page-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .seg-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .seg-btn {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1.5px solid var(--soft-border);
+      background: var(--card-white);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-primary);
+    }
+    .seg-btn.active { background: var(--star-gold); border-color: var(--star-gold); color: #FFF; }
+
+    .reward-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .reward-card {
+      background: var(--card-white);
+      border: 1.5px solid var(--soft-border);
+      border-radius: 20px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .reward-card.affordable { border-color: var(--star-gold); }
+    .reward-emoji {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: #F6F2EA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .reward-card.affordable .reward-emoji { background: var(--star-gold-soft); }
+    .reward-name { font-size: 14px; font-weight: 700; min-height: 38px; display: flex; align-items: center; }
+    .reward-cost { font-size: 16px; font-weight: 800; color: var(--star-gold-dark); margin: 4px 0 8px; }
+    .mini-track { width: 100%; height: 6px; background: #F2ECE1; border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .mini-fill { height: 100%; background: var(--star-gold); border-radius: 99px; }
+    .reward-card.affordable .mini-fill { background: var(--mint-green); }
+
+    /* Calendar */
+    .card {
+      background: var(--card-white);
+      border: 1px solid var(--soft-border);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-weekday { text-align: center; font-size: 11px; color: var(--text-secondary); font-weight: 700; padding-bottom: 4px; }
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: #F8F4EC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cal-day.lvl1 { background: var(--star-gold-soft); }
+    .cal-day.lvl2 { background: #FFD54F; }
+    .cal-day.lvl3 { background: var(--star-gold); color: #FFF; }
+    .cal-day small { font-size: 9px; margin-top: 1px; }
+
+    .list-row {
+      background: var(--card-white);
+      border: 1px solid var(--soft-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .delta-pos { color: var(--mint-green); font-weight: 800; font-size: 15px; }
+    .delta-neg { color: var(--coral-soft); font-weight: 800; font-size: 15px; }
+
+    /* Parent Tabs */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      padding-bottom: 2px;
+    }
+    .sub-tab {
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--soft-border);
+      background: var(--card-white);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+    .sub-tab.active {
+      background: var(--star-gold-soft);
+      border-color: var(--star-gold);
+      color: var(--star-gold-dark);
+    }
+
+    /* Switch */
+    .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #DDD5C7;
+      border-radius: 24px; transition: .2s;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background: #FFF; border-radius: 50%; transition: .2s;
+    }
+    .switch input:checked + .slider { background: var(--mint-green); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(45, 42, 38, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal {
+      background: var(--card-white);
+      border-radius: 24px;
+      padding: 20px;
+      width: 100%;
+      max-width: 350px;
+      max-height: 85%;
+      overflow-y: auto;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+    }
+    .modal h3 { font-size: 17px; font-weight: 800; margin-bottom: 12px; }
+    .field-label { font-size: 12px; color: var(--text-secondary); font-weight: 700; margin: 10px 0 6px; display: block; }
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--soft-border);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    .input:focus { border-color: var(--star-gold); }
+    .emoji-picker { display: flex; flex-wrap: wrap; gap: 6px; }
+    .emoji-opt {
+      width: 38px; height: 38px; border-radius: 10px; border: 1.5px solid var(--soft-border);
+      background: var(--cream-bg); font-size: 20px; cursor: pointer;
+    }
+    .emoji-opt.active { background: var(--star-gold-soft); border-color: var(--star-gold); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      bottom: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2D2A26;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 200;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Floating star animation */
+    .star-burst {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      pointer-events: none;
+      z-index: 250;
+      animation: starPop 0.8s ease forwards;
+    }
+    @keyframes starPop {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.4); }
+      35% { opacity: 1; transform: translate(-50%, -60%) scale(1.25); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(0.9); }
+    }
+
+    .icon-btn {
+      background: none; border: none; cursor: pointer; font-size: 16px; padding: 4px 6px; border-radius: 8px;
+    }
+    .icon-btn:hover { background: #F5EFE4; }
+    .badge-pending {
+      background: var(--star-gold-soft); color: var(--star-gold-dark);
+      padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+    .badge-done {
+      background: var(--mint-green-soft); color: var(--mint-green);
+      padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame" id="app"></div>
+  <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+
+  <script>
+    const STORAGE_KEY = 'starowl_web_preview_v1';
+    const TIME_SLOTS = [
+      { key: 'MORNING', label: '早晨', emoji: '🌅' },
+      { key: 'AFTERNOON', label: '放学后', emoji: '☀️' },
+      { key: 'EVENING', label: '睡前', emoji: '🌙' },
+      { key: 'ANYTIME', label: '随时', emoji: '✨' }
+    ];
+    const GOAL_EMOJIS = ['🪥', '📚', '🧸', '📖', '😴', '🏃', '🎹', '🥦', '🧹', '🎨', '✏️', '💧', '🌟'];
+    const REWARD_EMOJIS = ['📺', '🍦', '🎡', '🧩', '🎮', '🚲', '🍰', '🎬', '🧸', '🎁', '🏖️', '🖍️'];
+    const CHILD_AVATARS = ['🦉', '🐻', '🐰', '🦊', '🐼', '🦁', '🐱', '🐶', '🦄', '🐣'];
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function playStarChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.12, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function defaultState() {
+      const now = Date.now();
+      return {
+        settings: {
+          multiChildMode: false,
+          parentLockMode: 'MATH', // MATH | PIN | OFF
+          parentPin: '1234',
+          allowDeduction: false,
+          activeChildId: 1
+        },
+        nextId: 100,
+        children: [
+          { id: 1, name: '小宝', avatar: '🦉', starBalance: 3 }
+        ],
+        goals: [
+          { id: 1, childId: 1, title: '自己按时刷牙洗脸', emoji: '🪥', timeSlot: 'MORNING', stars: 1, isOneTime: false, isActive: true },
+          { id: 2, childId: 1, title: '认真完成今日作业', emoji: '📚', timeSlot: 'AFTERNOON', stars: 2, isOneTime: false, isActive: true },
+          { id: 3, childId: 1, title: '自己收拾好玩具书包', emoji: '🧸', timeSlot: 'AFTERNOON', stars: 1, isOneTime: false, isActive: true },
+          { id: 4, childId: 1, title: '阅读绘本或故事15分钟', emoji: '📖', timeSlot: 'EVENING', stars: 2, isOneTime: false, isActive: true },
+          { id: 5, childId: 1, title: '按时上床乖乖睡觉', emoji: '😴', timeSlot: 'EVENING', stars: 1, isOneTime: false, isActive: true }
+        ],
+        checkIns: [],
+        rewards: [
+          { id: 1, childId: null, title: '看20分钟动画片', emoji: '📺', costStars: 5, repeatable: true, isActive: true },
+          { id: 2, childId: null, title: '自选一份小零食', emoji: '🍦', costStars: 8, repeatable: true, isActive: true },
+          { id: 3, childId: null, title: '周末去游乐场玩', emoji: '🎡', costStars: 25, repeatable: true, isActive: true },
+          { id: 4, childId: null, title: '心仪已久的积木玩具', emoji: '🧩', costStars: 60, repeatable: false, isActive: true }
+        ],
+        redemptions: [],
+        ledger: [
+          { id: 1, childId: 1, delta: 3, note: '欢迎来到星愿小岛！初始鼓励星', date: todayKey(), createdAt: now }
+        ]
+      };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return defaultState();
+    })();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let ui = {
+      tab: 0, // 0=今日, 1=商店, 2=记录, 3=家长
+      shopSubTab: 0,
+      parentSubTab: 0,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(), // 0-11
+      modal: null,
+      toast: null,
+      toastTimer: null,
+      burstKey: 0
+    };
+
+    function showToast(msg) {
+      ui.toast = msg;
+      clearTimeout(ui.toastTimer);
+      ui.toastTimer = setTimeout(() => { ui.toast = null; render(); }, 2600);
+      render();
+    }
+
+    function triggerStarBurst() {
+      ui.burstKey++;
+      playStarChime();
+    }
+
+    function activeChild() {
+      return state.children.find(c => c.id === state.settings.activeChildId) || state.children[0];
+    }
+
+    function requireParentLock(title, onUnlocked) {
+      if (state.settings.parentLockMode === 'OFF') {
+        onUnlocked();
+        return;
+      }
+      const a = Math.floor(Math.random() * 7) + 3;
+      const b = Math.floor(Math.random() * 7) + 3;
+      ui.modal = {
+        type: 'PARENT_LOCK',
+        title,
+        factorA: a,
+        factorB: b,
+        error: '',
+        onUnlocked
+      };
+      render();
+    }
+
+    function toggleGoal(goalId) {
+      const child = activeChild();
+      const goal = state.goals.find(g => g.id === goalId);
+      if (!goal) return;
+      const tKey = todayKey();
+      const idx = state.checkIns.findIndex(ci => ci.childId === child.id && ci.goalId === goal.id && ci.date === tKey);
+      if (idx === -1) {
+        state.checkIns.push({ id: ++state.nextId, childId: child.id, goalId: goal.id, date: tKey, stars: goal.stars });
+        child.starBalance += goal.stars;
+        state.ledger.unshift({ id: ++state.nextId, childId: child.id, delta: goal.stars, note: `完成「${goal.title}」`, date: tKey, createdAt: Date.now() });
+        if (goal.isOneTime) goal.isActive = false;
+        saveState();
+        triggerStarBurst();
+        showToast(`太棒啦！完成「${goal.title}」，获得 +${goal.stars} ⭐`);
+      } else {
+        ui.modal = {
+          type: 'CONFIRM_UNDO',
+          goal,
+          onConfirm: () => {
+            const removed = state.checkIns.splice(idx, 1)[0];
+            child.starBalance = Math.max(0, child.starBalance - removed.stars);
+            state.ledger.unshift({ id: ++state.nextId, childId: child.id, delta: -removed.stars, note: `撤销「${goal.title}」`, date: tKey, createdAt: Date.now() });
+            saveState();
+            ui.modal = null;
+            showToast(`已撤销「${goal.title}」的今日打卡`);
+          }
+        };
+        render();
+      }
+    }
+
+    function redeemReward(reward) {
+      const child = activeChild();
+      if (child.starBalance < reward.costStars) {
+        showToast(`小星星还不够哦，再攒 ${reward.costStars - child.starBalance} 颗吧！`);
+        return;
+      }
+      requireParentLock(`确认兑换「${reward.title}」(-${reward.costStars}⭐)`, () => {
+        child.starBalance -= reward.costStars;
+        state.redemptions.unshift({
+          id: ++state.nextId,
+          childId: child.id,
+          title: reward.title,
+          emoji: reward.emoji,
+          costStars: reward.costStars,
+          status: 'PENDING',
+          createdAt: Date.now()
+        });
+        state.ledger.unshift({
+          id: ++state.nextId,
+          childId: child.id,
+          delta: -reward.costStars,
+          note: `兑换「${reward.title}」`,
+          date: todayKey(),
+          createdAt: Date.now()
+        });
+        if (!reward.repeatable) reward.isActive = false;
+        saveState();
+        playStarChime();
+        showToast(`兑换成功！消耗 ${reward.costStars} ⭐，快找爸妈兑现吧！`);
+      });
+    }
+
+    function renderChildSwitcher() {
+      if (!state.settings.multiChildMode || state.children.length <= 1) return '';
+      const child = activeChild();
+      return `<div class="child-switcher">
+        ${state.children.map(c => `
+          <button class="child-chip ${c.id === child.id ? 'active' : ''}" onclick="selectChild(${c.id})">
+            <span>${c.avatar}</span>
+            <span>${escapeHtml(c.name)}</span>
+            <span style="color:var(--star-gold-dark)">⭐${c.starBalance}</span>
+          </button>
+        `).join('')}
+      </div>`;
+    }
+
+    function renderToday() {
+      const child = activeChild();
+      const tKey = todayKey();
+      const childGoals = state.goals.filter(g => g.childId === child.id && g.isActive);
+      const doneSet = new Set(state.checkIns.filter(ci => ci.childId === child.id && ci.date === tKey).map(ci => ci.goalId));
+      const doneCount = childGoals.filter(g => doneSet.has(g.id)).length;
+      const pct = childGoals.length ? Math.round((doneCount / childGoals.length) * 100) : 0;
+
+      let msg = '今天还没有安排任务，去家长中心添加吧！';
+      if (childGoals.length > 0 && doneCount === 0) msg = '新的一天开始啦，完成小目标赚取小星星吧！';
+      else if (doneCount < childGoals.length) msg = `已经完成 ${doneCount}/${childGoals.length} 个目标，继续加油哦！`;
+      else if (childGoals.length > 0) msg = '哇塞！今日目标全部达成，你是超级小明星！🎉';
+
+      const d = new Date();
+      const dateText = `${d.getMonth()+1}月${d.getDate()}日`;
+
+      let goalsHtml = '';
+      TIME_SLOTS.forEach(slot => {
+        const list = childGoals.filter(g => g.timeSlot === slot.key);
+        if (!list.length) return;
+        goalsHtml += `<div class="section-label">${slot.emoji} ${slot.label}</div>`;
+        list.forEach(g => {
+          const done = doneSet.has(g.id);
+          goalsHtml += `
+            <div class="goal-card ${done ? 'done' : ''}" onclick="toggleGoal(${g.id})">
+              <div class="goal-icon-box">${g.emoji}</div>
+              <div class="goal-info">
+                <div class="goal-title">${escapeHtml(g.title)}</div>
+                <div class="goal-meta">+${g.stars} ⭐ ${g.isOneTime ? '· 单次任务' : ''}</div>
+              </div>
+              <div class="check-circle">${done ? '✓' : ''}</div>
+            </div>
+          `;
+        });
+      });
+
+      if (!goalsHtml) {
+        goalsHtml = `<div class="card" style="text-align:center;padding:30px">
+          <div style="font-size:40px">🦉</div>
+          <div style="font-weight:700;margin-top:8px">今天暂时没有任务</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">请点击底部「家长中心」添加自定义目标</div>
+        </div>`;
+      }
+
+      return `
+        ${renderChildSwitcher()}
+        <div class="hero-card">
+          <div class="hero-top">
+            <div class="hero-profile">
+              <div class="avatar-circle">${child.avatar}</div>
+              <div>
+                <div class="hero-title">${escapeHtml(child.name)}的星愿罐</div>
+                <div class="hero-sub">${dateText} · 今日清单</div>
+              </div>
+            </div>
+            <div class="star-pill">⭐ ${child.starBalance}</div>
+          </div>
+          <div class="encouragement">${msg}</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="hero-actions">
+            <button class="btn btn-outline" onclick="openManualStar()">
+              ＋ ${state.settings.allowDeduction ? '家长临时加/扣星' : '家长特别加星'}
+            </button>
+          </div>
+        </div>
+        ${goalsHtml}
+      `;
+    }
+
+    function renderShop() {
+      const child = activeChild();
+      const rewards = state.rewards.filter(r => r.isActive && (r.childId === null || r.childId === child.id));
+      const records = state.redemptions.filter(r => r.childId === child.id);
+      const pendingCount = records.filter(r => r.status === 'PENDING').length;
+
+      let body = '';
+      if (ui.shopSubTab === 0) {
+        if (!rewards.length) {
+          body = `<div class="card" style="text-align:center;padding:30px">还没有设置奖励，请到家长中心添加</div>`;
+        } else {
+          body = `<div class="reward-grid">${rewards.map(r => {
+            const can = child.starBalance >= r.costStars;
+            const pct = Math.min(100, Math.round((child.starBalance / r.costStars) * 100));
+            return `
+              <div class="reward-card ${can ? 'affordable' : ''}">
+                <div class="reward-emoji">${r.emoji}</div>
+                <div class="reward-name">${escapeHtml(r.title)}</div>
+                <div class="reward-cost">${r.costStars} ⭐</div>
+                <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+                ${can
+                  ? `<button class="btn btn-mint btn-full" onclick="clickRedeem(${r.id})">立即兑换</button>`
+                  : `<button class="btn btn-ghost btn-full" disabled>还差 ${r.costStars - child.starBalance} 颗星</button>`
+                }
+              </div>
+            `;
+          }).join('')}</div>`;
+        }
+      } else {
+        if (!records.length) {
+          body = `<div class="card" style="text-align:center;padding:30px">还没有兑换记录，加油攒小星星吧！</div>`;
+        } else {
+          body = records.map(rec => `
+            <div class="list-row">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:26px">${rec.emoji}</span>
+                <div>
+                  <div style="font-weight:700;font-size:14px">${escapeHtml(rec.title)}</div>
+                  <div style="font-size:12px;color:var(--text-secondary)">${formatTime(rec.createdAt)} · 消耗 ${rec.costStars} ⭐</div>
+                </div>
+              </div>
+              ${rec.status === 'PENDING'
+                ? `<button class="btn btn-outline" style="border-color:var(--mint-green);color:var(--mint-green)" onclick="fulfillRedemption(${rec.id})">标记已兑现</button>`
+                : `<span class="badge-done">已兑现 ✓</span>`
+              }
+            </div>
+          `).join('');
+        }
+      }
+
+      return `
+        ${renderChildSwitcher()}
+        <div class="page-header">
+          <div>
+            <div class="page-title">🎁 心愿商店</div>
+            <div class="page-sub">攒够小星星，就能兑换心仪奖励哦</div>
+          </div>
+          <div class="star-pill" style="font-size:17px;padding:6px 12px">⭐ ${child.starBalance}</div>
+        </div>
+        <div class="seg-bar">
+          <button class="seg-btn ${ui.shopSubTab === 0 ? 'active' : ''}" onclick="ui.shopSubTab=0;render()">全部心愿 (${rewards.length})</button>
+          <button class="seg-btn ${ui.shopSubTab === 1 ? 'active' : ''}" onclick="ui.shopSubTab=1;render()">兑换记录${pendingCount ? ` · ${pendingCount}待兑现` : ''}</button>
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderHistory() {
+      const child = activeChild();
+      const y = ui.calYear, m = ui.calMonth;
+      const firstDay = new Date(y, m, 1);
+      const offset = (firstDay.getDay() + 6) % 7; // Mon=0..Sun=6
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+      const starsByDay = {};
+      state.checkIns.filter(ci => ci.childId === child.id).forEach(ci => {
+        const [cy, cm, cd] = ci.date.split('-').map(Number);
+        if (cy === y && cm === m + 1) {
+          starsByDay[cd] = (starsByDay[cd] || 0) + ci.stars;
+        }
+      });
+
+      const totalStars = Object.values(starsByDay).reduce((a, b) => a + b, 0);
+      const activeDays = Object.keys(starsByDay).length;
+
+      let cells = ['一','二','三','四','五','六','日'].map(w => `<div class="cal-weekday">${w}</div>`).join('');
+      for (let i = 0; i < offset; i++) cells += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const s = starsByDay[d] || 0;
+        const lvl = s >= 6 ? 'lvl3' : s >= 3 ? 'lvl2' : s >= 1 ? 'lvl1' : '';
+        cells += `<div class="cal-day ${lvl}"><span>${d}</span>${s ? `<small>+${s}</small>` : ''}</div>`;
+      }
+
+      const ledgerList = state.ledger.filter(l => l.childId === child.id).slice(0, 50);
+
+      return `
+        ${renderChildSwitcher()}
+        <div class="page-header">
+          <div class="page-title">📅 成长记录</div>
+        </div>
+        <div class="card">
+          <div class="cal-header">
+            <button class="icon-btn" onclick="shiftMonth(-1)">◀</button>
+            <div style="text-align:center">
+              <div style="font-weight:800;font-size:16px">${y}年${m+1}月</div>
+              <div style="font-size:12px;color:var(--star-gold-dark);font-weight:600">打卡 ${activeDays} 天 · 共获 ${totalStars} ⭐</div>
+            </div>
+            <button class="icon-btn" onclick="shiftMonth(1)">▶</button>
+          </div>
+          <div class="cal-grid">${cells}</div>
+        </div>
+        <div class="section-label">📒 星星账本</div>
+        ${ledgerList.length ? ledgerList.map(l => `
+          <div class="list-row">
+            <div>
+              <div style="font-weight:700;font-size:13px">${escapeHtml(l.note)}</div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${formatTime(l.createdAt)}</div>
+            </div>
+            <div class="${l.delta > 0 ? 'delta-pos' : 'delta-neg'}">${l.delta > 0 ? '+' : ''}${l.delta} ⭐</div>
+          </div>
+        `).join('') : '<div class="card" style="text-align:center;color:var(--text-secondary)">暂无流水记录</div>'}
+      `;
+    }
+
+    function renderParent() {
+      const child = activeChild();
+      const subTabs = ['目标管理', '奖励管理', '孩子档案', '设置与备份'];
+
+      let body = '';
+      if (ui.parentSubTab === 0) {
+        const goals = state.goals.filter(g => g.childId === child.id);
+        body = `
+          <button class="btn btn-primary btn-full" style="margin-bottom:12px" onclick="openGoalEditor(null)">＋ 新增自定义目标</button>
+          ${goals.map(g => `
+            <div class="list-row">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+                <span style="font-size:24px">${g.emoji}</span>
+                <div style="min-width:0">
+                  <div style="font-weight:700;font-size:14px;color:${g.isActive ? 'var(--text-primary)' : 'var(--text-secondary)'}">${escapeHtml(g.title)}</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">${TIME_SLOTS.find(s=>s.key===g.timeSlot)?.label || '随时'} · +${g.stars}⭐ ${g.isOneTime ? '· 单次' : '· 每天'}</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${g.isActive ? 'checked' : ''} onchange="toggleGoalActive(${g.id})">
+                <span class="slider"></span>
+              </label>
+              <button class="icon-btn" onclick="openGoalEditor(${g.id})">✏️</button>
+              <button class="icon-btn" onclick="deleteGoal(${g.id})">🗑️</button>
+            </div>
+          `).join('')}
+        `;
+      } else if (ui.parentSubTab === 1) {
+        body = `
+          <button class="btn btn-primary btn-full" style="margin-bottom:12px" onclick="openRewardEditor(null)">＋ 新增心愿奖励</button>
+          ${state.rewards.map(r => `
+            <div class="list-row">
+              <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">
+                <span style="font-size:24px">${r.emoji}</span>
+                <div>
+                  <div style="font-weight:700;font-size:14px">${escapeHtml(r.title)}</div>
+                  <div style="font-size:11px;color:var(--text-secondary)">${r.costStars}⭐ · ${r.repeatable ? '可重复兑换' : '一次性愿望'}</div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${r.isActive ? 'checked' : ''} onchange="toggleRewardActive(${r.id})">
+                <span class="slider"></span>
+              </label>
+              <button class="icon-btn" onclick="openRewardEditor(${r.id})">✏️</button>
+              <button class="icon-btn" onclick="deleteReward(${r.id})">🗑️</button>
+            </div>
+          `).join('')}
+        `;
+      } else if (ui.parentSubTab === 2) {
+        body = `
+          <div class="card" style="background:var(--star-gold-soft);border-color:var(--star-gold)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div>
+                <div style="font-weight:800;font-size:15px">多孩子模式（可选）</div>
+                <div style="font-size:12px;color:var(--text-secondary);margin-top:3px">开启后可添加多个孩子档案，并在首页/商店顶部一键切换。</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${state.settings.multiChildMode ? 'checked' : ''} onchange="toggleMultiChild(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          ${state.settings.multiChildMode ? `<button class="btn btn-primary btn-full" style="margin-bottom:12px" onclick="openChildEditor(null)">＋ 添加孩子档案</button>` : ''}
+          ${state.children.map(c => `
+            <div class="list-row" style="border-color:${c.id === child.id ? 'var(--star-gold)' : 'var(--soft-border)'};cursor:pointer" onclick="selectChild(${c.id})">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:26px">${c.avatar}</span>
+                <div>
+                  <div style="font-weight:700;font-size:15px">${escapeHtml(c.name)} ${c.id === child.id ? '<span class="badge-done">当前使用中</span>' : ''}</div>
+                  <div style="font-size:12px;color:var(--star-gold-dark)">当前拥有 ${c.starBalance} ⭐</div>
+                </div>
+              </div>
+              <div onclick="event.stopPropagation()">
+                <button class="icon-btn" onclick="openChildEditor(${c.id})">✏️</button>
+                ${state.children.length > 1 ? `<button class="icon-btn" onclick="deleteChild(${c.id})">🗑️</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        body = `
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:10px">🔒 家长锁方式</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              ${[
+                { k: 'MATH', l: '趣味乘法题' },
+                { k: 'PIN', l: '4位密码' },
+                { k: 'OFF', l: '关闭锁' }
+              ].map(m => `
+                <button class="sub-tab ${state.settings.parentLockMode === m.k ? 'active' : ''}" onclick="setLockMode('${m.k}')">${m.l}</button>
+              `).join('')}
+            </div>
+            ${state.settings.parentLockMode === 'PIN' ? `
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <input class="input" id="pinSettingInput" maxlength="4" value="${state.settings.parentPin}" placeholder="4位数字密码" />
+                <button class="btn btn-primary" onclick="savePinSetting()">保存</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+              <div>
+                <div style="font-weight:700;font-size:14px">允许家长临时扣星</div>
+                <div style="font-size:12px;color:var(--text-secondary)">默认仅鼓励加星，开启后支持约定扣星</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" ${state.settings.allowDeduction ? 'checked' : ''} onchange="state.settings.allowDeduction=this.checked;saveState();render()">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;margin-bottom:6px">💾 本地数据备份与恢复</div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px">数据完全存储在本地浏览器中，可导出 JSON 文件备份或恢复。</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <button class="btn btn-primary" onclick="exportBackup()">导出 JSON</button>
+              <button class="btn btn-ghost" onclick="document.getElementById('importFileInput').click()">导入恢复</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="page-header">
+          <div>
+            <div class="page-title">⚙️ 家长中心</div>
+            <div class="page-sub">当前管理：${child.avatar} ${escapeHtml(child.name)}</div>
+          </div>
+        </div>
+        <div class="sub-tabs">
+          ${subTabs.map((t, i) => `<button class="sub-tab ${ui.parentSubTab === i ? 'active' : ''}" onclick="ui.parentSubTab=${i};render()">${t}</button>`).join('')}
+        </div>
+        ${body}
+      `;
+    }
+
+    function renderModal() {
+      const m = ui.modal;
+      if (!m) return '';
+      if (m.type === 'PARENT_LOCK') {
+        const isMath = state.settings.parentLockMode === 'MATH';
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>🔒 ${escapeHtml(m.title)}</h3>
+            <p style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">
+              ${isMath ? '请计算下面算式以继续操作：' : '请输入 4 位家长密码（默认 1234）：'}
+            </p>
+            ${isMath ? `<div style="font-size:24px;font-weight:800;margin-bottom:10px">${m.factorA} × ${m.factorB} = ?</div>` : ''}
+            <input class="input" id="lockAnswerInput" type="${isMath ? 'number' : 'password'}" placeholder="${isMath ? '输入答案' : '输入4位密码'}" autofocus />
+            ${m.error ? `<div style="color:var(--coral-soft);font-size:12px;margin-top:6px">${m.error}</div>` : ''}
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+              <button class="btn btn-primary" onclick="submitParentLock()">确认</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.type === 'CONFIRM_UNDO') {
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>撤销今日打卡？</h3>
+            <p style="font-size:13px;color:var(--text-secondary)">确定要撤销「${escapeHtml(m.goal.title)}」的打卡吗？对应的 ${m.goal.stars} 颗小星星也会退回。</p>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">保留打卡</button>
+              <button class="btn btn-danger" onclick="ui.modal.onConfirm()">确认撤销</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.type === 'MANUAL_STAR') {
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${m.isAdd ? '🌟 家长特别加星' : '⚠️ 约定扣星'}</h3>
+            ${state.settings.allowDeduction ? `
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                <button class="sub-tab ${m.isAdd ? 'active' : ''}" onclick="ui.modal.isAdd=true;render()">奖励加星</button>
+                <button class="sub-tab ${!m.isAdd ? 'active' : ''}" onclick="ui.modal.isAdd=false;render()">约定扣星</button>
+              </div>
+            ` : ''}
+            <label class="field-label">星星数量</label>
+            <input class="input" id="manualStarCount" type="number" min="1" max="20" value="${m.count}" />
+            <label class="field-label">原因备注</label>
+            <input class="input" id="manualStarNote" placeholder="如：主动帮妈妈摆碗筷" value="${escapeHtml(m.note)}" />
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+              <button class="btn btn-primary" onclick="submitManualStar()">确定</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.type === 'GOAL_EDITOR') {
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${m.id ? '编辑目标' : '新增自定义目标'}</h3>
+            <label class="field-label">目标名称</label>
+            <input class="input" id="goalTitleInput" value="${escapeHtml(m.title)}" placeholder="如：自己穿衣服" />
+            <label class="field-label">选择图标</label>
+            <div class="emoji-picker">
+              ${GOAL_EMOJIS.map(e => `<button class="emoji-opt ${m.emoji===e?'active':''}" onclick="ui.modal.emoji='${e}';ui.modal.title=document.getElementById('goalTitleInput').value;render()">${e}</button>`).join('')}
+            </div>
+            <label class="field-label">所属时段</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+              ${TIME_SLOTS.map(s => `<button class="sub-tab ${m.timeSlot===s.key?'active':''}" onclick="ui.modal.timeSlot='${s.key}';ui.modal.title=document.getElementById('goalTitleInput').value;render()">${s.label}</button>`).join('')}
+            </div>
+            <label class="field-label">完成获得星星数 (1-10)</label>
+            <input class="input" id="goalStarsInput" type="number" min="1" max="10" value="${m.stars}" />
+            <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
+              <input type="checkbox" id="goalOneTimeInput" ${m.isOneTime ? 'checked' : ''} /> 单次任务（完成后自动归档）
+            </label>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+              <button class="btn btn-primary" onclick="submitGoalEditor()">保存</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.type === 'REWARD_EDITOR') {
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${m.id ? '编辑心愿奖励' : '新增心愿奖励'}</h3>
+            <label class="field-label">奖励名称</label>
+            <input class="input" id="rewardTitleInput" value="${escapeHtml(m.title)}" placeholder="如：周末吃冰淇淋" />
+            <label class="field-label">选择图标</label>
+            <div class="emoji-picker">
+              ${REWARD_EMOJIS.map(e => `<button class="emoji-opt ${m.emoji===e?'active':''}" onclick="ui.modal.emoji='${e}';ui.modal.title=document.getElementById('rewardTitleInput').value;render()">${e}</button>`).join('')}
+            </div>
+            <label class="field-label">所需小星星 ⭐</label>
+            <input class="input" id="rewardCostInput" type="number" min="1" max="999" value="${m.costStars}" />
+            <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px">
+              <input type="checkbox" id="rewardRepeatInput" ${m.repeatable ? 'checked' : ''} /> 可重复兑换
+            </label>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+              <button class="btn btn-primary" onclick="submitRewardEditor()">保存</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (m.type === 'CHILD_EDITOR') {
+        return `<div class="modal-backdrop" onclick="closeModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <h3>${m.id ? '编辑孩子档案' : '添加孩子档案'}</h3>
+            <label class="field-label">孩子昵称</label>
+            <input class="input" id="childNameInput" value="${escapeHtml(m.name)}" placeholder="如：大宝、妹妹" />
+            <label class="field-label">选择卡通头像</label>
+            <div class="emoji-picker">
+              ${CHILD_AVATARS.map(a => `<button class="emoji-opt ${m.avatar===a?'active':''}" onclick="ui.modal.avatar='${a}';ui.modal.name=document.getElementById('childNameInput').value;render()">${a}</button>`).join('')}
+            </div>
+            <div class="modal-actions">
+              <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+              <button class="btn btn-primary" onclick="submitChildEditor()">保存</button>
+            </div>
+          </div>
+        </div>`;
+      }
+      return '';
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      const now = new Date();
+      const timeTxt = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      const tabs = [
+        { icon: '⭐', label: '今日任务' },
+        { icon: '🎁', label: '心愿商店' },
+        { icon: '📅', label: '成长记录' },
+        { icon: '⚙️', label: '家长中心' }
+      ];
+      let page = '';
+      if (ui.tab === 0) page = renderToday();
+      else if (ui.tab === 1) page = renderShop();
+      else if (ui.tab === 2) page = renderHistory();
+      else page = renderParent();
+
+      app.innerHTML = `
+        <div class="status-bar">
+          <span>${timeTxt}</span>
+          <span>🦉 星愿小岛 · 试用预览</span>
+          <span>🔋 100%</span>
+        </div>
+        <div class="content">${page}</div>
+        <div class="bottom-nav">
+          ${tabs.map((t, i) => `
+            <button class="nav-btn ${ui.tab === i ? 'active' : ''}" onclick="switchTab(${i})">
+              <span class="nav-pill"><span class="nav-icon">${t.icon}</span></span>
+              <span>${t.label}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${renderModal()}
+        ${ui.toast ? `<div class="toast">${escapeHtml(ui.toast)}</div>` : ''}
+        ${ui.burstKey ? `<div class="star-burst" key="${ui.burstKey}">⭐</div>` : ''}
+      `;
+      if (ui.burstKey) {
+        const k = ui.burstKey;
+        setTimeout(() => { if (ui.burstKey === k) { ui.burstKey = 0; } }, 850);
+      }
+    }
+
+    // Event handlers
+    window.switchTab = (idx) => {
+      if (idx === 3 && ui.tab !== 3) {
+        requireParentLock('进入家长中心', () => { ui.tab = 3; render(); });
+      } else {
+        ui.tab = idx;
+        render();
+      }
+    };
+    window.selectChild = (id) => { state.settings.activeChildId = id; saveState(); render(); };
+    window.toggleGoal = toggleGoal;
+    window.clickRedeem = (id) => {
+      const r = state.rewards.find(x => x.id === id);
+      if (r) redeemReward(r);
+    };
+    window.fulfillRedemption = (id) => {
+      const rec = state.redemptions.find(x => x.id === id);
+      if (!rec) return;
+      requireParentLock(`确认已兑现「${rec.title}」`, () => {
+        rec.status = 'FULFILLED';
+        saveState();
+        showToast(`已标记「${rec.title}」为已兑现`);
+      });
+    };
+    window.shiftMonth = (delta) => {
+      const d = new Date(ui.calYear, ui.calMonth + delta, 1);
+      ui.calYear = d.getFullYear();
+      ui.calMonth = d.getMonth();
+      render();
+    };
+    window.openManualStar = () => {
+      requireParentLock('家长临时奖惩', () => {
+        ui.modal = { type: 'MANUAL_STAR', isAdd: true, count: 1, note: '' };
+        render();
+      });
+    };
+    window.submitManualStar = () => {
+      const count = Math.max(1, parseInt(document.getElementById('manualStarCount').value || '1', 10));
+      const note = document.getElementById('manualStarNote').value.trim();
+      const delta = ui.modal.isAdd ? count : -count;
+      const child = activeChild();
+      child.starBalance = Math.max(0, child.starBalance + delta);
+      state.ledger.unshift({
+        id: ++state.nextId, childId: child.id, delta,
+        note: note || (delta > 0 ? '家长特别奖励' : '约定扣星'),
+        date: todayKey(), createdAt: Date.now()
+      });
+      saveState();
+      ui.modal = null;
+      if (delta > 0) triggerStarBurst();
+      showToast(delta > 0 ? `特别奖励 +${delta} ⭐` : `约定调整 ${delta} ⭐`);
+    };
+    window.closeModal = () => { ui.modal = null; render(); };
+    window.submitParentLock = () => {
+      const val = document.getElementById('lockAnswerInput').value.trim();
+      const m = ui.modal;
+      const ok = state.settings.parentLockMode === 'MATH'
+        ? parseInt(val, 10) === m.factorA * m.factorB
+        : val === state.settings.parentPin;
+      if (ok) {
+        const cb = m.onUnlocked;
+        ui.modal = null;
+        cb();
+      } else {
+        m.error = state.settings.parentLockMode === 'MATH' ? '答案不对哦，再算一下吧' : '密码不正确';
+        render();
+      }
+    };
+    window.openGoalEditor = (id) => {
+      const g = id ? state.goals.find(x => x.id === id) : null;
+      ui.modal = {
+        type: 'GOAL_EDITOR', id: g?.id || null,
+        title: g?.title || '', emoji: g?.emoji || '⭐',
+        timeSlot: g?.timeSlot || 'ANYTIME', stars: g?.stars || 1,
+        isOneTime: g?.isOneTime || false
+      };
+      render();
+    };
+    window.submitGoalEditor = () => {
+      const title = document.getElementById('goalTitleInput').value.trim();
+      if (!title) return;
+      const stars = Math.min(10, Math.max(1, parseInt(document.getElementById('goalStarsInput').value || '1', 10)));
+      const isOneTime = document.getElementById('goalOneTimeInput').checked;
+      const m = ui.modal;
+      if (m.id) {
+        const g = state.goals.find(x => x.id === m.id);
+        Object.assign(g, { title, emoji: m.emoji, timeSlot: m.timeSlot, stars, isOneTime });
+      } else {
+        state.goals.push({
+          id: ++state.nextId, childId: activeChild().id, title,
+          emoji: m.emoji, timeSlot: m.timeSlot, stars, isOneTime, isActive: true
+        });
+      }
+      saveState(); ui.modal = null; showToast('目标已保存');
+    };
+    window.toggleGoalActive = (id) => {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.isActive = !g.isActive; saveState(); render(); }
+    };
+    window.deleteGoal = (id) => {
+      state.goals = state.goals.filter(x => x.id !== id);
+      saveState(); showToast('已删除目标');
+    };
+    window.openRewardEditor = (id) => {
+      const r = id ? state.rewards.find(x => x.id === id) : null;
+      ui.modal = {
+        type: 'REWARD_EDITOR', id: r?.id || null,
+        title: r?.title || '', emoji: r?.emoji || '🎁',
+        costStars: r?.costStars || 5, repeatable: r ? r.repeatable : true
+      };
+      render();
+    };
+    window.submitRewardEditor = () => {
+      const title = document.getElementById('rewardTitleInput').value.trim();
+      const costStars = Math.max(1, parseInt(document.getElementById('rewardCostInput').value || '5', 10));
+      if (!title) return;
+      const repeatable = document.getElementById('rewardRepeatInput').checked;
+      const m = ui.modal;
+      if (m.id) {
+        const r = state.rewards.find(x => x.id === m.id);
+        Object.assign(r, { title, emoji: m.emoji, costStars, repeatable });
+      } else {
+        state.rewards.push({
+          id: ++state.nextId, childId: null, title, emoji: m.emoji, costStars, repeatable, isActive: true
+        });
+      }
+      saveState(); ui.modal = null; showToast('奖励已保存');
+    };
+    window.toggleRewardActive = (id) => {
+      const r = state.rewards.find(x => x.id === id);
+      if (r) { r.isActive = !r.isActive; saveState(); render(); }
+    };
+    window.deleteReward = (id) => {
+      state.rewards = state.rewards.filter(x => x.id !== id);
+      saveState(); showToast('已删除奖励');
+    };
+    window.toggleMultiChild = (checked) => {
+      state.settings.multiChildMode = checked;
+      saveState();
+      showToast(checked ? '已开启多孩子模式' : '已切换为单孩子模式');
+    };
+    window.openChildEditor = (id) => {
+      const c = id ? state.children.find(x => x.id === id) : null;
+      ui.modal = { type: 'CHILD_EDITOR', id: c?.id || null, name: c?.name || '', avatar: c?.avatar || '🐻' };
+      render();
+    };
+    window.submitChildEditor = () => {
+      const name = document.getElementById('childNameInput').value.trim();
+      if (!name) return;
+      const m = ui.modal;
+      if (m.id) {
+        const c = state.children.find(x => x.id === m.id);
+        c.name = name; c.avatar = m.avatar;
+      } else {
+        const newId = ++state.nextId;
+        state.children.push({ id: newId, name, avatar: m.avatar, starBalance: 0 });
+        state.goals.push(
+          { id: ++state.nextId, childId: newId, title: '自己按时刷牙洗脸', emoji: '🪥', timeSlot: 'MORNING', stars: 1, isOneTime: false, isActive: true },
+          { id: ++state.nextId, childId: newId, title: '按时上床乖乖睡觉', emoji: '😴', timeSlot: 'EVENING', stars: 1, isOneTime: false, isActive: true }
+        );
+        state.settings.activeChildId = newId;
+      }
+      saveState(); ui.modal = null; showToast('孩子档案已保存');
+    };
+    window.deleteChild = (id) => {
+      if (state.children.length <= 1) return;
+      state.children = state.children.filter(x => x.id !== id);
+      if (state.settings.activeChildId === id) state.settings.activeChildId = state.children[0].id;
+      saveState(); showToast('已删除档案');
+    };
+    window.setLockMode = (mode) => {
+      state.settings.parentLockMode = mode;
+      saveState(); render();
+    };
+    window.savePinSetting = () => {
+      const pin = document.getElementById('pinSettingInput').value.trim();
+      if (/^\d{4}$/.test(pin)) {
+        state.settings.parentPin = pin; saveState(); showToast('家长密码已更新');
+      } else {
+        showToast('请输入 4 位纯数字密码');
+      }
+    };
+    window.exportBackup = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'starowl_backup.json';
+      a.click();
+      showToast('已导出备份文件 starowl_backup.json');
+    };
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.children || !parsed.children.length) throw new Error('无效备份');
+          state = parsed;
+          saveState();
+          showToast('备份恢复成功！');
+        } catch (err) {
+          showToast('导入失败：文件格式不正确');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    render();
+  </script>
+</body>
+</html>
